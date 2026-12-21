@@ -1,0 +1,45 @@
+{
+  "algorithm": "DQN",
+  "version": "v2",
+  "model_path": "models/dqn_corridor_v2.zip",
+  "sha256": "b7d9c6616ecf7eb6811883c2787975cbb283d2bcfb517384c1ab91ccce9cd567",
+  "timesteps": 75000,
+  "seed": 7,
+  "train_rou_files": [
+    "data/corridor_low.rou.xml",
+    "data/corridor_med.rou.xml",
+    "data/corridor_high.rou.xml"
+  ],
+  "obs_dim": 27,
+  "n_actions": 8,
+  "reward_params": {
+    "switch_penalty": 0.2,
+    "amb_delay_weight": 2.0,
+    "queue_divisor": 30.0,
+    "wait_divisor": 600.0,
+    "amb_depart_range": [
+      30.0,
+      90.0
+    ]
+  },
+  "hyperparams": {
+    "learning_rate": 0.0005,
+    "batch_size": 128,
+    "buffer_size": 100000,
+    "net_arch": [
+      128,
+      128
+    ],
+    "target_update_interval": 1000
+  },
+  "eval_rewards": {
+    "corridor_low.rou.xml": -61.772,
+    "corridor_med.rou.xml": -111.635,
+    "corridor_high.rou.xml": -159.856
+  },
+  "python_version": "3.11.9",
+  "sumo_version": "Eclipse SUMO sumo 1.29.0",
+  "gymnasium_version": "1.4.0",
+  "sb3_version": "2.9.2",
+  "timestamp_utc": "2026-12-21T15:47:42.251548+00:00"
+}
