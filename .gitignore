@@ -1,0 +1,43 @@
+﻿# Python & virtual env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+
+# Secrets, certs, and Ed25519 keys
+.env
+.env.*
+!.env.example
+secrets/
+certs/
+*.pem
+*.key
+*.crt
+*.p12
+
+# Local datasets, videos, and model weights
+data/*
+!data/.gitkeep
+models/*
+!models/.gitkeep
+*.mp4
+*.avi
+*.mkv
+*.pt
+*.onnx
+*.ckpt
+*.zip
+
+# Local journals, DBs, and logs
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+logs/
+*.log
+
+# OS / editor files
+.vscode/
+Thumbs.db
