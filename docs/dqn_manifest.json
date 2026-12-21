@@ -1,0 +1,16 @@
+{
+  "algorithm": "DQN",
+  "model_path": "models/dqn_corridor.zip",
+  "sha256": "80eb43a5e934cfbbd85b473a8a8b1ee8ba2636d17c3395a4952927ff16adb50c",
+  "timesteps": 25000,
+  "seed": 7,
+  "train_rou": "data/corridor_med.rou.xml",
+  "obs_dim": 27,
+  "n_actions": 8,
+  "eval_reward": -108.334,
+  "python_version": "3.11.9",
+  "sumo_version": "Eclipse SUMO sumo 1.29.0",
+  "gymnasium_version": "1.4.0",
+  "sb3_version": "2.9.2",
+  "timestamp_utc": "2026-12-21T05:30:06.019346+00:00"
+}
