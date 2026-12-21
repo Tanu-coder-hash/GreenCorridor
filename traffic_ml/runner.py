@@ -162,6 +162,7 @@ def run_simulation(
     seed: int = 7,
     gui: bool = False,
     demand_level: str = "med",
+    event_source: object | None = None,
 ) -> MetricsSummary:
     net_path = str(Path(net_file).resolve())
     rou_path = str(Path(rou_file).resolve())
@@ -224,7 +225,12 @@ def run_simulation(
                 amb_id, sim_time_s, amb_depart_s, amb_added
             )
 
-            for ev in extract_ambulance_events(amb_id, sim_time_s, seq_counter):
+            incoming = (
+                event_source.poll(sim_time_s)
+                if event_source is not None
+                else extract_ambulance_events(amb_id, sim_time_s, seq_counter)
+            )
+            for ev in incoming:
                 dedup.ingest(ev, sim_time_s)
             active_events = dedup.all_active(sim_time_s)
 
@@ -290,6 +296,8 @@ def run_simulation(
                         arrived_travel_times.append(post_time_s - d_t)
                     arrived_waits.append(live_waits.pop(vid, 0.0))
     finally:
+        if event_source is not None:
+            event_source.close()
         try:
             traci.close(False)
         except Exception:
@@ -345,7 +353,23 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--gui", action="store_true")
     parser.add_argument("--json-out", default=None)
+    parser.add_argument("--event-jsonl", default=None)
+    parser.add_argument("--mqtt-broker", default=None)
+    parser.add_argument("--mqtt-port", type=int, default=1883)
+    parser.add_argument("--mqtt-topic", default="greencorridor/emergency")
     args = parser.parse_args()
+
+    event_source = None
+    if args.event_jsonl:
+        from traffic_ml.event_source import JsonlEventSource
+        event_source = JsonlEventSource(args.event_jsonl)
+    elif args.mqtt_broker:
+        from traffic_ml.event_source import MqttEventSource
+        event_source = MqttEventSource(
+            broker=args.mqtt_broker,
+            port=args.mqtt_port,
+            topic=args.mqtt_topic,
+        )
 
     summary = run_simulation(
         rou_file=args.rou,
@@ -357,6 +381,7 @@ def main() -> None:
         amb_depart_s=args.amb_depart_s,
         seed=args.seed,
         gui=args.gui,
+        event_source=event_source,
     )
     print(json.dumps(summary.to_dict(), indent=2))
     if args.json_out:

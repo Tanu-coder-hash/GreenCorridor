@@ -23,5 +23,6 @@ jobs:
           pip install -r traffic_ml/requirements.txt
       - name: Run pytest and 100k safety check
         run: |
-          python -m pytest tests/test_safety_properties.py tests/test_runner_smoke.py -v
+          python -m pytest tests/test_safety_properties.py tests/test_runner_smoke.py tests/test_event_source.py -v
           python -m tests.test_safety_properties --sequences 100000
+
