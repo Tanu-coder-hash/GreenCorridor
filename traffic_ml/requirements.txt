@@ -6,3 +6,4 @@ traci
 sumolib
 pytest
 hypothesis
+paho-mqtt
