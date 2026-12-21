@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<connections>
+    <connection from="W0_J1" to="J1_J2" fromLane="0" toLane="0"/>
+    <connection from="J2_J1" to="J1_W0" fromLane="0" toLane="0"/>
+    <connection from="N1_J1" to="J1_S1" fromLane="0" toLane="0"/>
+    <connection from="S1_J1" to="J1_N1" fromLane="0" toLane="0"/>
+
+    <connection from="J1_J2" to="J2_J3" fromLane="0" toLane="0"/>
+    <connection from="J3_J2" to="J2_J1" fromLane="0" toLane="0"/>
+    <connection from="N2_J2" to="J2_S2" fromLane="0" toLane="0"/>
+    <connection from="S2_J2" to="J2_N2" fromLane="0" toLane="0"/>
+
+    <connection from="J2_J3" to="J3_E0" fromLane="0" toLane="0"/>
+    <connection from="E0_J3" to="J3_J2" fromLane="0" toLane="0"/>
+    <connection from="N3_J3" to="J3_S3" fromLane="0" toLane="0"/>
+    <connection from="S3_J3" to="J3_N3" fromLane="0" toLane="0"/>
+</connections>

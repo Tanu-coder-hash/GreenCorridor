@@ -1,0 +1,27 @@
+name: Traffic & Safety CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  traffic-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install SUMO
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sumo sumo-tools
+      - name: Install Python deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r traffic_ml/requirements.txt
+      - name: Run pytest and 100k safety check
+        run: |
+          python -m pytest tests/test_safety_properties.py tests/test_runner_smoke.py -v
+          python -m tests.test_safety_properties --sequences 100000

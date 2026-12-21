@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <input>
+        <net-file value="corridor.net.xml"/>
+        <route-files value="../../data/corridor_med.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="1500"/>
+        <step-length value="1.0"/>
+    </time>
+    <processing>
+        <time-to-teleport value="-1"/>
+    </processing>
+</configuration>
