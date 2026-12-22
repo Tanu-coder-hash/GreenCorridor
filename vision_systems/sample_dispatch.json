@@ -1,0 +1,12 @@
+[
+  {
+    "trip_id": "trip_edinburgh_001",
+    "vehicle_id": "amb_0",
+    "camera_id": "cam_j1_west",
+    "approach": "EW",
+    "corridor_route": ["J1", "J2", "J3"],
+    "window_start_ms": 5000,
+    "window_end_ms": 15000,
+    "sim_start_s": 42.0
+  }
+]

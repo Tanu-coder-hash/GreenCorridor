@@ -1,0 +1,19 @@
+{
+  "clip": "poznan",
+  "excerpt": false,
+  "device": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+  "model": "yolov8m-oiv7.pt",
+  "frames": 402,
+  "frames_with_box": 36,
+  "peak_score": 0.45776,
+  "candidate_start_ms": [],
+  "inference_ms": {
+    "mean": 19.16,
+    "p50": 16.0,
+    "p95": 17.28,
+    "p99": 30.77,
+    "fps": 52.19
+  },
+  "source": "https://upload.wikimedia.org/wikipedia/commons/9/99/Ambulance_responding_sirens,_in_Poznan_(2019).webm",
+  "credit": "Kevin.B, Wikimedia Commons, CC BY-SA 4.0. Resized, muted and annotated."
+}

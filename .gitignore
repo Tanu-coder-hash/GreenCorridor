@@ -41,3 +41,7 @@ logs/
 # OS / editor files
 .vscode/
 Thumbs.db
+
+# Vision local outputs & clips
+vision_systems/local/
+*.webm

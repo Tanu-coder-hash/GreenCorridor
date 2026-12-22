@@ -1,0 +1,4 @@
+/local/
+/.venv/
+/runs/
+__pycache__/

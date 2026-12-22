@@ -1,0 +1,21 @@
+{
+  "clip": "edinburgh",
+  "excerpt": false,
+  "device": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+  "model": "yolov8m-oiv7.pt",
+  "frames": 320,
+  "frames_with_box": 25,
+  "peak_score": 0.68002,
+  "candidate_start_ms": [
+    9405
+  ],
+  "inference_ms": {
+    "mean": 20.0,
+    "p50": 16.04,
+    "p95": 17.18,
+    "p99": 22.62,
+    "fps": 50.0
+  },
+  "source": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Ambulance_responding_sirens_in_Edinburgh_(2019).webm",
+  "credit": "Kevin.B, Wikimedia Commons, CC BY-SA 4.0. Resized, muted and annotated."
+}
