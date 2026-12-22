@@ -66,3 +66,26 @@ Full tables and analysis: [`docs/eval_summary.md`](docs/eval_summary.md), [`docs
 Figures: `docs/figures/amb_travel_time.png`, `docs/figures/avg_vehicle_wait.png`, and `docs/figures/dqn_v1_vs_v2.png`.
 
 > Note: `models/*.zip` checkpoints are gitignored; request `models/dqn_corridor_v2.zip` privately if testing `--controller dqn` locally.
+
+## Quick Start (Engineer B Side — Vision & Backend)
+Full setup, security notes, and benchmarks: [`infra/README.md`](infra/README.md).
+
+```powershell
+# Install backend dependencies and launch Mosquitto, PostgreSQL, Prometheus & Grafana
+python -m pip install -r infra/requirements.txt
+docker compose -f infra/docker-compose.yml up -d
+
+# Run backend and reliability tests (no SUMO or GPU required)
+python -m pytest tests/test_vision_backend.py tests/test_reliability.py -v
+
+# Start diagnostics & Prometheus metrics API (Grafana auto-provisions at http://localhost:3000)
+python -m uvicorn infra.api:app --host 0.0.0.0 --port 8088
+
+# Verify Edinburgh CUDA candidate -> SQLite WAL -> Ed25519 sign -> MQTT -> PostgreSQL sync
+python -m vision_systems.coordinator --frames-csv vision_systems/evidence/edinburgh-cuda-full/frames.csv --dispatch-json vision_systems/sample_dispatch.json --mqtt-broker localhost --sign --sync-pg
+```
+
+### Engineer B Benchmarks (RTX 3050 A Laptop GPU + Docker Desktop)
+- **Vision CUDA (`yolov8m-oiv7.pt`, full clips):** Edinburgh `16.04 / 17.18 / 22.62 ms` (p50/p95/p99, `50.0 fps`, candidate at `9405 ms`); Poznan `16.00 / 17.28 / 30.77 ms` (`52.19 fps`, missed at `0.60` threshold).
+- **Mosquitto MQTT Load (`QoS 1`, 512 B):** 50 clients = `1,000 / 1,000` (`0%` loss, `799.7 msgs/s`, `193.7 ms` p95); 200 clients = `5,000 / 5,000` (`0%` loss, `2,275.9 msgs/s`).
+- **Reliability & Durability:** 7/7 automated tests passing (10× duplicate delivery, out-of-order `CANCEL`, Ed25519 tamper check, TTL expiry, ambiguous dispatch) plus verified PostgreSQL outage buffering in SQLite WAL and zero-loss recovery drain.

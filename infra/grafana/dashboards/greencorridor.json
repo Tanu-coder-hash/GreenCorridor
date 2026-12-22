@@ -1,0 +1,56 @@
+{
+  "id": null,
+  "uid": "greencorridor-backend",
+  "title": "GreenCorridor Backend Overview",
+  "tags": ["greencorridor", "mqtt", "backend"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Accepted Verifications",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "greencorridor_verifications{outcome=\"accepted\"}", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Rejected Verifications",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "greencorridor_verifications{outcome=\"rejected\"}", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Journaled Emergency Events",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "greencorridor_events_total", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Unsynced SQLite Backlog",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "sum(greencorridor_journal_unsynced)", "refId": "A" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Events & Journal Backlog Over Time",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "greencorridor_events_total", "legendFormat": "Total Events", "refId": "A" },
+        { "expr": "greencorridor_journal_unsynced{table=\"events\"}", "legendFormat": "Unsynced Events", "refId": "B" },
+        { "expr": "greencorridor_journal_unsynced{table=\"verifications\"}", "legendFormat": "Unsynced Verifications", "refId": "C" }
+      ]
+    }
+  ]
+}
