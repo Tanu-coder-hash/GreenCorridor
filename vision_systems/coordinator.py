@@ -1,4 +1,4 @@
-"""Build and publish EmergencyEvent streams (JSONL and/or MQTT) from verified detections."""
+"""Build, journal, sign, and publish EmergencyEvent streams (JSONL and/or MQTT)."""
 from __future__ import annotations
 
 import argparse
@@ -50,15 +50,13 @@ def plan_corridor_events(
         )
 
     events: list[EmergencyEvent] = []
-    # Stage 0: Approaching J1 -> pre-notify J1, J2, J3
     t_j1 = initial_dist_m / speed_mps
     t_seg = SEGMENT_LENGTH_M / speed_mps
 
     for idx, jid in enumerate(route):
         events.append(mk(jid, "ACTIVE", t_j1 + idx * t_seg, t0))
 
-    # Stage k: Refresh downstream ETAs and CLEAR passed junctions
-    elapsed = t_j1 + 2.0  # 2 s passage buffer after crossing junction
+    elapsed = t_j1 + 2.0
     for passed_idx in range(len(route)):
         now_s = t0 + elapsed
         passed_jid = route[passed_idx]
@@ -85,6 +83,7 @@ def publish_mqtt(
     port: int = 1883,
     topic: str = "greencorridor/emergency",
     realtime_scale: float = 0.0,
+    signatures: dict[str, str] | None = None,
 ) -> int:
     import paho.mqtt.client as mqtt
 
@@ -103,7 +102,10 @@ def publish_mqtt(
                 if delta > 0:
                     time.sleep(delta)
             prev_ts = ev.timestamp_s
-            info = client.publish(topic, json.dumps(ev.to_dict()), qos=1, retain=False)
+            body = ev.to_dict()
+            if signatures and ev.event_id in signatures:
+                body["signature"] = signatures[ev.event_id]
+            info = client.publish(topic, json.dumps(body), qos=1, retain=False)
             info.wait_for_publish(timeout=5.0)
             published += 1
     finally:
@@ -123,34 +125,74 @@ def main() -> None:
     parser.add_argument("--mqtt-port", type=int, default=1883)
     parser.add_argument("--mqtt-topic", default="greencorridor/emergency")
     parser.add_argument("--realtime-scale", type=float, default=0.0, help="0=burst, 1.0=real-time")
+    parser.add_argument("--journal", default="data/greencorridor_journal.sqlite3")
+    parser.add_argument("--no-journal", action="store_true")
+    parser.add_argument("--sign", action="store_true", help="Sign events with Ed25519")
+    parser.add_argument("--sync-pg", action="store_true", help="Drain local journal into PostgreSQL")
     args = parser.parse_args()
 
     dispatches = load_dispatch_records(args.dispatch_json)
     candidates = load_candidates_from_csv(args.frames_csv, args.camera_id, args.approach)
+
+    journal = None
+    if not args.no_journal:
+        from infra.journal import LocalJournal
+        journal = LocalJournal(args.journal)
+
+    priv_key = None
+    if args.sign:
+        from infra.signing import ensure_keypair
+        priv_key, _ = ensure_keypair()
+
     all_events: list[EmergencyEvent] = []
+    signatures: dict[str, str] = {}
 
-    for cand in candidates:
-        ver = verify_candidate(cand, dispatches)
-        print("VERIFICATION:", json.dumps(ver.to_dict()))
-        if ver.accepted:
-            all_events.extend(plan_corridor_events(ver))
+    try:
+        for cand in candidates:
+            ver = verify_candidate(cand, dispatches)
+            print("VERIFICATION:", json.dumps(ver.to_dict()))
+            if journal is not None:
+                journal.record_verification(ver)
+            if ver.accepted:
+                planned = plan_corridor_events(ver)
+                for ev in planned:
+                    sig = None
+                    if priv_key is not None:
+                        from infra.signing import sign_payload
+                        sig = sign_payload(ev.to_dict(), priv_key)
+                        signatures[ev.event_id] = sig
+                    if journal is not None:
+                        journal.record_event(ev, ver.verification_id, ver.trace_id, sig)
+                    all_events.append(ev)
 
-    if not candidates:
-        print("VERIFICATION: no candidate_start events found in CSV (0 requests emitted).")
+        if not candidates:
+            print("VERIFICATION: no candidate_start events found in CSV (0 requests emitted).")
 
-    if args.out_jsonl:
-        out = write_jsonl(all_events, args.out_jsonl)
-        print(f"Wrote {len(all_events)} events -> {out}")
+        if args.out_jsonl:
+            out = write_jsonl(all_events, args.out_jsonl)
+            print(f"Wrote {len(all_events)} events -> {out}")
 
-    if args.mqtt_broker and all_events:
-        n = publish_mqtt(
-            all_events,
-            broker=args.mqtt_broker,
-            port=args.mqtt_port,
-            topic=args.mqtt_topic,
-            realtime_scale=args.realtime_scale,
-        )
-        print(f"Published {n} events -> mqtt://{args.mqtt_broker}:{args.mqtt_port}/{args.mqtt_topic}")
+        if args.mqtt_broker and all_events:
+            n = publish_mqtt(
+                all_events,
+                broker=args.mqtt_broker,
+                port=args.mqtt_port,
+                topic=args.mqtt_topic,
+                realtime_scale=args.realtime_scale,
+                signatures=signatures if args.sign else None,
+            )
+            print(f"Published {n} events -> mqtt://{args.mqtt_broker}:{args.mqtt_port}/{args.mqtt_topic}")
+
+        if args.sync_pg and journal is not None:
+            from infra.db_sync import sync_once
+            try:
+                res = sync_once(journal)
+                print("PG SYNC:", json.dumps(res))
+            except Exception as exc:
+                print(f"PG SYNC DEFERRED (buffered in SQLite WAL): {exc}")
+    finally:
+        if journal is not None:
+            journal.close()
 
 
 if __name__ == "__main__":

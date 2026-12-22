@@ -1,0 +1,21 @@
+# Production / hardened Mosquitto ACL template (pair with mTLS client CNs).
+# Local dev uses mosquitto.conf with allow_anonymous true.
+
+user coordinator
+topic write greencorridor/emergency
+topic write green/v1/+/junction/+/reservation
+topic write green/v1/+/junction/+/cancel
+topic read green/v1/+/junction/+/ack
+topic read green/v1/+/junction/+/passage
+topic read green/v1/+/junction/+/heartbeat
+topic write green/v1/+/junction/+/heartbeat-ack
+
+user runner
+topic read greencorridor/emergency
+topic read green/v1/+/junction/+/reservation
+topic read green/v1/+/junction/+/cancel
+topic write green/v1/+/junction/+/ack
+topic write green/v1/+/junction/+/passage
+topic write green/v1/+/junction/+/state
+topic write green/v1/+/junction/+/heartbeat
+topic read green/v1/+/junction/+/heartbeat-ack

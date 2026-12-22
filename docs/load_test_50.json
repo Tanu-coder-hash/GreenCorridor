@@ -1,0 +1,21 @@
+{
+  "broker": "localhost:1883",
+  "topic": "greencorridor/loadtest",
+  "clients": 50,
+  "msgs_per_client": 20,
+  "qos": 1,
+  "payload_bytes": 512,
+  "sent": 1000,
+  "received": 1000,
+  "publisher_errors": 0,
+  "loss_pct": 0.0,
+  "publish_duration_s": 1.25,
+  "total_duration_s": 1.25,
+  "throughput_msg_s": 799.7,
+  "latency_ms": {
+    "p50": 131.23,
+    "p95": 193.74,
+    "p99": 200.39,
+    "max": 214.81
+  }
+}
