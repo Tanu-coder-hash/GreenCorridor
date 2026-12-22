@@ -1,0 +1,11 @@
+{
+  "clip": "edinburgh",
+  "device": "CPU",
+  "model": "yolov8n-oiv7.pt",
+  "frames": 320,
+  "frames_with_box": 0,
+  "peak_score": 0,
+  "candidate_start_ms": [],
+  "source": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Ambulance_responding_sirens_in_Edinburgh_(2019).webm",
+  "credit": "Kevin.B, Wikimedia Commons, CC BY-SA 4.0. Resized, muted and annotated."
+}

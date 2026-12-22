@@ -1,0 +1,11 @@
+{
+  "clip": "poznan",
+  "device": "CPU",
+  "model": "yolov8n-oiv7.pt",
+  "frames": 402,
+  "frames_with_box": 0,
+  "peak_score": 0,
+  "candidate_start_ms": [],
+  "source": "https://upload.wikimedia.org/wikipedia/commons/9/99/Ambulance_responding_sirens,_in_Poznan_(2019).webm",
+  "credit": "Kevin.B, Wikimedia Commons, CC BY-SA 4.0. Resized, muted and annotated."
+}
