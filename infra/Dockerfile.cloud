@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    GC_JOURNAL_PATH=/tmp/gc_journal.db
+
+WORKDIR /app
+
+COPY infra/requirements.cloud.txt ./infra/requirements.cloud.txt
+RUN pip install --no-cache-dir -r infra/requirements.cloud.txt
+
+# Lightweight backend + verifier only (no PyTorch, CUDA, Ultralytics, or SUMO)
+COPY contracts ./contracts
+COPY infra ./infra
+COPY vision_systems/__init__.py ./vision_systems/__init__.py
+COPY vision_systems/verifier.py ./vision_systems/verifier.py
+COPY vision_systems/sample_dispatch.json ./vision_systems/sample_dispatch.json
+
+EXPOSE 10000
+
+CMD ["sh", "-c", "uvicorn infra.api:app --host 0.0.0.0 --port ${PORT:-10000}"]
